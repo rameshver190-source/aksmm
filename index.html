@@ -1,1 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AkSmm - Digital Services & Recharge Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+    }
 
+    body {
+      background-color: #060913;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Live Grid & Particle Canvas Background (Blue Theme) */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(to right, rgba(59, 130, 246, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(59, 130, 246, 0.06) 1px, transparent 1px);
+      background-size: 36px 36px;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(37, 99, 235, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 45%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 35% 75%, rgba(29, 78, 216, 0.20), transparent 45%),
+        radial-gradient(circle at 75% 85%, rgba(6, 182, 212, 0.16), transparent 45%);
+      animation: ambientShift 10s ease-in-out infinite alternate;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    @keyframes ambientShift {
+      0% { opacity: 0.75; transform: scale(1); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* Main Mobile-First Container */
+    .app-wrapper {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Sticky Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 12, 24, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.18);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.55);
+    }
+
+    .brand-name {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: #ffffff;
+    }
+
+    .brand-name span {
+      color: #38bdf8;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #101729;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      color: #ffffff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .menu-btn:hover {
+      border-color: #38bdf8;
+    }
+
+    /* Slide-down Navigation Drawer */
+    .nav-drawer {
+      display: none;
+      background: #0c1222;
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      padding: 12px 18px;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-drawer.open {
+      display: flex;
+    }
+
+    .nav-drawer a {
+      color: #dbeafe;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-drawer a:hover {
+      background: rgba(59, 130, 246, 0.22);
+      color: #ffffff;
+    }
+
+    /* Main Content Area */
+    main {
+      padding: 18px 16px 32px;
+      flex: 1;
+    }
+
+    /* Top Quick Action Buttons */
+    .quick-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .action-btn {
+      background: rgba(12, 18, 34, 0.9);
+      border: 1px solid rgba(59, 130, 246, 0.22);
+      border-radius: 14px;
+      padding: 13px 12px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .action-btn.telegram {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.14);
+    }
+
+    .action-btn.telegram i {
+      color: #38bdf8;
+      font-size: 16px;
+    }
+
+    .action-btn.youtube {
+      border-color: rgba(59, 130, 246, 0.45);
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.14);
+    }
+
+    .action-btn.youtube i {
+      color: #60a5fa;
+      font-size: 16px;
+    }
+
+    /* Section Heading */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title::before {
+      content: "";
+      width: 5px;
+      height: 22px;
+      border-radius: 4px;
+      background: #3b82f6;
+      box-shadow: 0 0 10px #3b82f6;
+    }
+
+    /* Services 2-Column Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .service-card {
+      background: rgba(11, 17, 32, 0.92);
+      border-radius: 18px;
+      padding: 15px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: #ffffff;
+      position: relative;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .service-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .service-icon {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .service-info h3 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .service-info p {
+      font-size: 11.5px;
+      color: #93c5fd;
+      line-height: 1.3;
+    }
+
+    .plan-btn {
+      width: 100%;
+      min-height: 38px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: #131e38;
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #ffffff;
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .service-card:hover .plan-btn {
+      background: #1d2d52;
+    }
+
+    /* Circular Loading Spinner inside Plans / Explore button */
+    .btn-spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: btnSpin 0.65s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes btnSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Card Color Borders & Glows (All Blue Shades) */
+    .card-jio {
+      border: 1.5px solid #2563eb;
+      box-shadow: 0 0 18px rgba(37, 99, 235, 0.25), inset 0 0 12px rgba(37, 99, 235, 0.1);
+    }
+    .icon-jio {
+      background: #1d4ed8;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .card-airtel {
+      border: 1.5px solid #3b82f6;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.25), inset 0 0 12px rgba(59, 130, 246, 0.1);
+    }
+    .icon-airtel {
+      background: #102042;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+      flex-direction: column;
+      font-size: 9px;
+      gap: 1px;
+    }
+
+    .card-insta {
+      border: 1.5px solid #60a5fa;
+      box-shadow: 0 0 18px rgba(96, 165, 250, 0.25), inset 0 0 12px rgba(96, 165, 250, 0.1);
+    }
+    .icon-insta {
+      background: linear-gradient(45deg, #1d4ed8, #3b82f6, #38bdf8);
+      color: #fff;
+      font-size: 20px;
+    }
+
+    .card-yt {
+      border: 1.5px solid #0284c7;
+      box-shadow: 0 0 18px rgba(2, 132, 199, 0.25), inset 0 0 12px rgba(2, 132, 199, 0.1);
+    }
+    .icon-yt {
+      background: #0369a1;
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .card-prime {
+      border: 1.5px solid #0ea5e9;
+      box-shadow: 0 0 18px rgba(14, 165, 233, 0.25), inset 0 0 12px rgba(14, 165, 233, 0.1);
+    }
+    .icon-prime {
+      background: #0f2438;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+      color: #38bdf8;
+      font-size: 11px;
+      flex-direction: column;
+    }
+
+    .card-ff {
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25), inset 0 0 12px rgba(56, 189, 248, 0.1);
+    }
+    .icon-ff {
+      background: #0e253d;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      font-size: 18px;
+    }
+
+    /* Full Width Google Play Card */
+    .card-play {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 16px;
+      border: 1.5px solid #06b6d4;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.28), inset 0 0 14px rgba(6, 182, 212, 0.1);
+    }
+
+    .card-play .card-top {
+      margin-bottom: 0;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-play {
+      background: #0c2738;
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #22d3ee;
+      font-size: 19px;
+    }
+
+    .explore-btn {
+      min-width: 92px;
+      min-height: 38px;
+      padding: 9px 20px;
+      border-radius: 12px;
+      background: #0e2238;
+      border: 1.5px solid #38bdf8;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Footer */
+    footer {
+      background: rgba(8, 12, 24, 0.95);
+      border-top: 1px solid rgba(59, 130, 246, 0.18);
+      padding: 28px 18px 34px;
+      text-align: center;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .trust-badges {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-blue {
+      background: rgba(59, 130, 246, 0.15);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #60a5fa;
+    }
+
+    .badge-gold {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #38bdf8;
+    }
+
+    .badge-green {
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.4);
+      color: #22d3ee;
+    }
+
+    .footer-desc {
+      font-size: 12px;
+      color: #93c5fd;
+      line-height: 1.55;
+      max-width: 360px;
+      margin: 0 auto 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .footer-links a {
+      color: #60a5fa;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .copyright {
+      font-size: 11.5px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Live Background Layers -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <canvas id="particles"></canvas>
+
+  <div class="app-wrapper">
+    <!-- Header -->
+    <header>
+      <a href="index.html" class="brand">
+        <div class="brand-logo">AK</div>
+        <div class="brand-name">Ak<span>Smm</span></div>
+      </a>
+      <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </header>
+
+    <!-- Dropdown Menu -->
+    <nav class="nav-drawer" id="navDrawer">
+      <a href="jio.html"><span>Jio Recharge Plans</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="airtel.html"><span>Airtel Recharge Plans</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="instagram.html"><span>Instagram SMM</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="youtube.html"><span>YouTube Services</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="amazonprime.html"><span>Amazon Prime</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="freefire.html"><span>Free Fire Top-Up</span><i class="fa-solid fa-chevron-right"></i></a>
+      <a href="redeemcode.html"><span>Google Play Redeem Codes</span><i class="fa-solid fa-chevron-right"></i></a>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <!-- Top Two Buttons -->
+      <div class="quick-actions">
+        <a href="https://t.me/suppurt_team24" target="_blank" class="action-btn telegram">
+          <i class="fa-brands fa-telegram"></i> Telegram Support
+        </a>
+        <a href="https://youtube.com/" target="_blank" class="action-btn youtube">
+          <i class="fa-brands fa-youtube"></i> Watch Tutorial
+        </a>
+      </div>
+
+      <!-- Our Services Title -->
+      <h2 class="section-title">OUR SERVICES</h2>
+
+      <!-- Services Cards -->
+      <div class="services-grid">
+
+        <!-- Jio -->
+        <a href="jio.html" class="service-card card-jio" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-jio">Jio</div>
+            <div class="service-info">
+              <h3>Jio</h3>
+              <p>Recharge Unlimited 5G</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- Airtel -->
+        <a href="airtel.html" class="service-card card-airtel" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-airtel">
+              <i class="fa-solid fa-wifi" style="font-size:14px;"></i>
+              <span>airtel</span>
+            </div>
+            <div class="service-info">
+              <h3>Airtel</h3>
+              <p>Recharge 5G &amp; 4G</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- Instagram -->
+        <a href="instagram.html" class="service-card card-insta" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-insta">
+              <i class="fa-brands fa-instagram"></i>
+            </div>
+            <div class="service-info">
+              <h3>Instagram</h3>
+              <p>Followers &amp; Likes</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- YouTube -->
+        <a href="youtube.html" class="service-card card-yt" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-yt">
+              <i class="fa-brands fa-youtube"></i>
+            </div>
+            <div class="service-info">
+              <h3>YouTube</h3>
+              <p>Watch-time &amp; Subs</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- Amazon Prime -->
+        <a href="amazonprime.html" class="service-card card-prime" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-prime">
+              <span>prime</span>
+              <i class="fa-solid fa-smile" style="font-size:10px;"></i>
+            </div>
+            <div class="service-info">
+              <h3>Amazon Prime</h3>
+              <p>Monthly Membership</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- Free Fire Top-Up -->
+        <a href="freefire.html" class="service-card card-ff" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-ff">
+              <i class="fa-solid fa-gamepad"></i>
+            </div>
+            <div class="service-info">
+              <h3>Free Fire Top-Up</h3>
+              <p>Diamonds &amp; Events</p>
+            </div>
+          </div>
+          <div class="plan-btn">Plans</div>
+        </a>
+
+        <!-- Google Play Redeem Codes -->
+        <a href="redeemcode.html" class="service-card card-play" onclick="openService(event, this)">
+          <div class="card-top">
+            <div class="service-icon icon-play">
+              <i class="fa-brands fa-google-play"></i>
+            </div>
+            <div class="service-info">
+              <h3>Google Play</h3>
+              <p>Redeem Codes &amp; Credits</p>
+            </div>
+          </div>
+          <div class="explore-btn">Explore</div>
+        </a>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-brand">
+        <div class="brand-logo" style="width:32px;height:32px;font-size:14px;">AK</div>
+        <div class="brand-name" style="font-size:21px;">Ak<span>Smm</span></div>
+      </div>
+
+      <div class="trust-badges">
+        <span class="badge badge-blue">VERIFIED</span>
+        <span class="badge badge-gold"><i class="fa-solid fa-bolt"></i> FAST DELIVERY</span>
+        <span class="badge badge-green"><i class="fa-solid fa-circle-check"></i> 100% SECURE</span>
+      </div>
+
+      <p class="footer-desc">
+        AkSmm branding its mobile-friendly 5G recharge and SMM trust panel app. Completely optimized for a mobile viewport view.
+      </p>
+
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Refund Policy</a>
+      </div>
+
+      <div class="copyright">
+        &copy; 2026 AkSmm. All Rights Reserved.
+      </div>
+    </footer>
+  </div>
+
+  <!-- Live Floating Glowing Particles & Button Loader Script -->
+  <script>
+    function toggleMenu() {
+      document.getElementById('navDrawer').classList.toggle('open');
+    }
+
+    function openService(event, cardElement) {
+      event.preventDefault();
+      const targetUrl = cardElement.getAttribute('href');
+      const btn = cardElement.querySelector('.plan-btn, .explore-btn');
+
+      if (btn && !btn.dataset.loading) {
+        btn.dataset.originalText = btn.innerHTML;
+        btn.dataset.loading = "true";
+        btn.innerHTML = '<span class="btn-spinner"></span>';
+      }
+
+      setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 250);
+    }
+
+    // Back button se wapas aane par button text reset karein
+    window.addEventListener('pageshow', function () {
+      document.querySelectorAll('.plan-btn, .explore-btn').forEach(btn => {
+        if (btn.dataset.originalText) {
+          btn.innerHTML = btn.dataset.originalText;
+          delete btn.dataset.loading;
+        }
+      });
+    });
+
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let width, height, dots = [];
+    const colors = ['#3b82f6', '#2563eb', '#38bdf8', '#60a5fa', '#0ea5e9', '#06b6d4'];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 42; i++) {
+      dots.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.2 + 0.8,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.7 + 0.25
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (let d of dots) {
+        d.x += d.vx;
+        d.y += d.vy;
+
+        if (d.x < 0) d.x = width;
+        if (d.x > width) d.x = 0;
+        if (d.y < 0) d.y = height;
+        if (d.y > height) d.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.color;
+        ctx.globalAlpha = d.alpha;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = d.color;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
